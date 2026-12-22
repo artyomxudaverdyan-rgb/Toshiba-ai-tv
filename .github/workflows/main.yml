@@ -1,4 +1,3 @@
-
 name: Build APK
 on: [push, workflow_dispatch]
 
@@ -17,11 +16,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-          pip3 install --upgrade buildozer cython==0.29.33
-          python3 -c "import buildozer, pathlib; p = pathlib.Path(buildozer.__file__).parent / 'targets' / 'android.py'; p.write_text(p.read_text().replace('38.0.0rc2', '33.0.2'))"
+          pip3 install --upgrade buildozer cython==0.29.33 python-for-android
+          grep -rl "38.0.0rc2" /opt/hostedtoolcache/Python/ | xargs -r sed -i 's/38.0.0rc2/33.0.2/g'
 
       - name: Build with Buildozer
-        run: yes | buildozer android debug
+        run: |
+          mkdir -p .buildozer/android/platform
+          git clone https://github.com .buildozer/android/platform/python-for-android
+          grep -rl "38.0.0rc2" .buildozer/ | xargs -r sed -i 's/38.0.0rc2/33.0.2/g'
+          yes | buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
